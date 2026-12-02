@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#10141f" />
+  <title>Hexched</title>
+  <link rel="icon" href="../icon.svg" />
+  <link rel="stylesheet" href="style.css?v=206" />
+  <style>.hud-meta{display:none}</style>
+</head>
+<body data-game-mode="arena">
+  <main class="game-shell">
+    <canvas id="game" aria-label="Игровой прототип с инерционным мечом"></canvas>
+
+    <section class="hud" aria-live="polite">
+      <div class="hud-meta">
+        <div class="stats">
+          <span>СЧЁТ <b id="score">0</b></span>
+          <span>ВОЛНА <b id="wave">1</b></span>
+          <span class="weapon-readout">ОРУЖИЕ <b id="weaponName">Железный меч</b></span>
+          <span>ЯКОРЬ <b id="checkpointName">—</b></span>
+          <span>ЭКВИП <b id="equipmentCondition">100%</b></span>
+        </div>
+      </div>
+      <div class="hint">WASD — движение · ЛКМ — серия · ПКМ — парирование / HSF / DSF · Q — мили / SF · Space — дэш · F — взаимодействие · R — зелье</div>
+    </section>
+
+    <section id="gameOverCard" class="card hidden">
+      <h2>Сессия завершена</h2>
+      <p>Счёт: <b id="finalScore">0</b></p>
+      <button id="restartButton" type="button">НОВАЯ СЕССИЯ</button>
+    </section>
+
+    <section id="victoryCard" class="card victory-card hidden" aria-live="assertive">
+      <h2>ПОБЕДА</h2>
+      <p class="victory-subtitle">Маршрут очищен</p>
+      <dl class="victory-stats">
+        <div><dt>Время</dt><dd id="victoryTime">00:00</dd></div>
+        <div><dt>Убито</dt><dd id="victoryKills">0</dd></div>
+        <div><dt>Счёт</dt><dd id="victoryScore">0</dd></div>
+        <div><dt>Смерти</dt><dd id="victoryDeaths">0</dd></div>
+        <div><dt>Получено урона</dt><dd id="victoryDamage">0</dd></div>
+      </dl>
+      <button id="victoryRestartButton" type="button">ЕЩЁ РАЗ</button>
+    </section>
+
+    <div id="roomTransitionOverlay" class="room-transition-overlay" aria-hidden="true">
+      <div class="room-transition-label">
+        <div id="roomTransitionTitle" class="room-transition-title"></div>
+        <div id="roomTransitionSubtitle" class="room-transition-subtitle hidden"></div>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    window.INERTIA_GAME_MODE = "arena";
+    window.INERTIA_FORCE_DEFAULT_LEVEL = true;
+  </script>
+  <script src="game.js?v=206"></script>
+</body>
+</html>

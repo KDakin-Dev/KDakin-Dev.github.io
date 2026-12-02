@@ -1,0 +1,68 @@
+// Мышь: ролик идёт, пока курсор над карточкой. Тач: идёт у карточки, которая ближе к центру экрана.
+// Если в системе отключена анимация, ролик запускается только по нажатию.
+(() => {
+  const cards = [...document.querySelectorAll(".card")];
+  const hover = matchMedia("(hover: hover) and (pointer: fine)").matches;
+  const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  const start = (card) => {
+    const v = card.querySelector("video");
+    card.dataset.want = "1";
+    v.play().then(() => { if (card.dataset.want) card.classList.add("on"); else v.pause(); }).catch(() => {});
+  };
+  const stop = (card) => {
+    const v = card.querySelector("video");
+    delete card.dataset.want;
+    card.classList.remove("on");
+    v.pause();
+    if (v.readyState) v.currentTime = 0;
+  };
+
+  // Заранее подгружаем ролики карточек рядом с экраном, чтобы при наведении не было паузы.
+  const near = new IntersectionObserver((list) => {
+    for (const i of list) if (i.isIntersecting) {
+      i.target.querySelector("video").preload = "auto";
+      near.unobserve(i.target);
+    }
+  }, { rootMargin: "200px" });
+  cards.forEach((c) => near.observe(c));
+
+  for (const card of cards) {
+    const media = card.querySelector(".media");
+    if (still) {
+      media.addEventListener("click", () => (card.dataset.want ? stop(card) : start(card)));
+      media.addEventListener("keydown", (ev) => {
+        if (ev.key !== "Enter" && ev.key !== " ") return;
+        ev.preventDefault();
+        card.dataset.want ? stop(card) : start(card);
+      });
+    } else if (hover) {
+      card.addEventListener("mouseenter", () => start(card));
+      card.addEventListener("mouseleave", () => stop(card));
+      media.addEventListener("focus", () => start(card));
+      media.addEventListener("blur", () => { if (!card.matches(":hover")) stop(card); });
+    }
+  }
+
+  if (!hover && !still) {
+    let current = null, queued = false;
+    const pick = () => {
+      queued = false;
+      const mid = innerHeight / 2;
+      let best = null, dist = innerHeight * 0.45;
+      for (const c of cards) {
+        const r = c.querySelector(".media").getBoundingClientRect();
+        const d = Math.abs((r.top + r.bottom) / 2 - mid);
+        if (d < dist) { best = c; dist = d; }
+      }
+      if (best === current) return;
+      if (current) stop(current);
+      current = best;
+      if (current) start(current);
+    };
+    const ask = () => { if (!queued) { queued = true; requestAnimationFrame(pick); } };
+    addEventListener("scroll", ask, { passive: true });
+    addEventListener("resize", ask);
+    pick();
+  }
+})();
