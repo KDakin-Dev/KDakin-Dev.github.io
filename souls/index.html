@@ -25427,15 +25427,6 @@ canvas {
       return promise;
     }
     
-    function pixelsOf(image) {
-      const canvas = document.createElement("canvas");
-      canvas.width = image.naturalWidth;
-      canvas.height = image.naturalHeight;
-      const cctx = canvas.getContext("2d", { willReadFrequently: true });
-      cctx.drawImage(image, 0, 0);
-      return cctx.getImageData(0, 0, canvas.width, canvas.height);
-    }
-    
     // Base everywhere, knight where a worn piece's block of the piece sheet is white.
     // Pure canvas compositing (no getImageData), so a double-clicked file:// build shows
     // exactly the worn pieces too; the old read-back path fell back to "bare or full set".
@@ -25458,64 +25449,121 @@ canvas {
       const canvas = document.createElement("canvas");
       canvas.width = w;
       canvas.height = h;
-      const ctx = canvas.getContext("2d");
+      const ctx = canvas.getContext("2d", { willReadFrequently: true });
       ctx.imageSmoothingEnabled = false;
       ctx.drawImage(base, 0, 0);
       ctx.drawImage(worn, 0, 0);
+      worn.width = worn.height = 0;
       return canvas;
     }
     
-    function createActorSheetAtlas(root = "assets") {
-      const sheets = new Map();
+    // Draws one sprite cell: sheet cells carry their place in the sheet (sx, sy),
+    // single-frame stills have none and are drawn whole.
+    function drawSpriteCell(ctx, slot, dx, dy, dw, dh) {
+      const spec = slot.spec;
+      ctx.drawImage(slot.image, slot.sx || 0, slot.sy || 0, spec.frameWidth, spec.frameHeight, dx, dy, dw, dh);
+    }
     
-      function createCellSlot(id) {
-        const canvas = document.createElement("canvas");
-        const lightCanvas = document.createElement("canvas");
-        const overlayCanvas = document.createElement("canvas");
+    // Scratch canvases for per-draw tinting: sized once, reused by every cell.
+    function prepareScratch(canvas, ctx, width, height) {
+      if (canvas.width !== width) canvas.width = width;
+      if (canvas.height !== height) canvas.height = height;
+      ctx.setTransform?.(1, 0, 0, 1, 0, 0);
+      ctx.globalAlpha = 1;
+      ctx.globalCompositeOperation = "source-over";
+      ctx.imageSmoothingEnabled = false;
+      ctx.clearRect(0, 0, width, height);
+    }
+    
+    // One canvas per sheet, cells are rectangles in it. Safari caps the total canvas
+    // memory of a page and silently leaves canvases past the cap blank; the old
+    // three-canvases-per-cell layout (~27 000 canvases plus every armor set) hit that
+    // cap on Macs: see-through hero, blinking frames. One atlas per root is shared by
+    // the hero, the remains and the enemies, so no sheet is held twice.
+    const ATLASES = new Map();
+    
+    function createActorSheetAtlas(root = "assets") {
+      if (!ATLASES.has(root)) ATLASES.set(root, buildActorSheetAtlas(root));
+      return ATLASES.get(root);
+    }
+    
+    function buildActorSheetAtlas(root) {
+      const sheets = new Map();
+      const CELL = ACTOR_SHEET_CELL;
+      const lightCanvas = document.createElement("canvas");
+      const overlayCanvas = document.createElement("canvas");
+      lightCanvas.width = overlayCanvas.width = CELL;
+      lightCanvas.height = overlayCanvas.height = CELL;
+      const lightCtx = lightCanvas.getContext("2d");
+      const overlayCtx = overlayCanvas.getContext("2d");
+    
+      function createCellSlot(id, sheet, row, col) {
+        let pixels;
         return {
           id,
           spec: ACTOR_SHEET_SPEC,
-          image: canvas,
+          image: null,
+          sx: col * CELL,
+          sy: row * CELL,
           ready: false,
-          sourcePixels: null,
+          // Read back on first lit draw only, so idle clips keep no pixel copies.
+          get sourcePixels() {
+            if (pixels !== undefined) return pixels;
+            if (!sheet.readable || !sheet.ctx) return null;
+            try {
+              pixels = sheet.ctx.getImageData(this.sx, this.sy, CELL, CELL);
+            } catch (error) {
+              sheet.readable = false;
+              pixels = null;
+            }
+            return pixels;
+          },
           lightCanvas,
-          lightCtx: lightCanvas.getContext("2d"),
+          lightCtx,
           overlayCanvas,
-          overlayCtx: overlayCanvas.getContext("2d")
+          overlayCtx
         };
       }
     
       function sliceSheet(sheet, image) {
         const { frameCount, cells } = sheet;
-        const cell = ACTOR_SHEET_CELL;
         const rows = ACTOR_SHEET_DIRECTION_KEYS.length;
         const width = image.naturalWidth ?? image.width;
         const height = image.naturalHeight ?? image.height;
-        if (width !== cell * frameCount || height !== cell * rows) {
+        if (width !== CELL * frameCount || height !== CELL * rows) {
           // Headless test DOMs report synthetic sizes; the cells stay inactive.
           return;
+        }
+        // A composed armor sheet is already a canvas of its own; a loaded PNG is copied once.
+        const owned = typeof image.getContext === "function";
+        const canvas = owned ? image : document.createElement("canvas");
+        if (!owned) {
+          canvas.width = width;
+          canvas.height = height;
+        }
+        const sctx = canvas.getContext("2d", { willReadFrequently: true });
+        sctx.imageSmoothingEnabled = false;
+        if (!owned) sctx.drawImage(image, 0, 0);
+        sheet.ctx = sctx;
+        let data = null;
+        try {
+          data = sctx.getImageData(0, 0, width, height).data;
+          sheet.readable = true;
+        } catch (error) {
+          // file:// pages may draw the sheet but refuse pixel readback.
+          sheet.readable = false;
         }
         for (let row = 0; row < rows; row += 1) {
           for (let col = 0; col < frameCount; col += 1) {
             const slot = cells[row * frameCount + col];
-            const canvas = slot.image;
-            canvas.width = cell;
-            canvas.height = cell;
-            const cctx = canvas.getContext("2d", { willReadFrequently: true });
-            cctx.imageSmoothingEnabled = false;
-            cctx.clearRect(0, 0, cell, cell);
-            cctx.drawImage(image, col * cell, row * cell, cell, cell, 0, 0, cell, cell);
-            try {
-              const pixels = cctx.getImageData(0, 0, cell, cell);
-              let opaque = 0;
-              for (let i = 3; i < pixels.data.length; i += 4) if (pixels.data[i] >= 16) opaque += 1;
-              slot.sourcePixels = pixels;
-              slot.ready = opaque >= ACTOR_SHEET_SPEC.minimumOpaquePixels;
-            } catch (error) {
-              // file:// pages may draw the sheet but refuse pixel readback.
-              slot.sourcePixels = null;
-              slot.ready = true;
+            slot.image = canvas;
+            if (!data) { slot.ready = true; continue; }
+            let opaque = 0;
+            for (let y = row * CELL; y < (row + 1) * CELL; y += 1) {
+              let i = (y * width + col * CELL) * 4 + 3;
+              for (let x = 0; x < CELL; x += 1, i += 4) if (data[i] >= 16) opaque += 1;
             }
+            slot.ready = opaque >= ACTOR_SHEET_SPEC.minimumOpaquePixels;
           }
         }
         sheet.ready = true;
@@ -25523,8 +25571,8 @@ canvas {
     
       function newSheet(key, frameCount) {
         const rows = ACTOR_SHEET_DIRECTION_KEYS.length;
-        const cells = Array.from({ length: rows * frameCount }, (_, i) => createCellSlot(`${key}#${i}`));
-        const sheet = { file: key, frameCount, cells, ready: false };
+        const sheet = { file: key, frameCount, cells: null, ready: false, ctx: null, readable: false };
+        sheet.cells = Array.from({ length: rows * frameCount }, (_, i) => createCellSlot(`${key}#${i}`, sheet, Math.floor(i / frameCount), i % frameCount));
         sheets.set(key, sheet);
         return sheet;
       }
@@ -25562,7 +25610,7 @@ canvas {
       return { ensure, cell };
     }
 
-    Object.assign(__exports, { ACTOR_SHEET_REVISION, ACTOR_SHEET_DIRECTION_KEYS, ACTOR_SHEET_SPEC, resolveOctantSpritePose, legacyDiagonalFor, createActorSheetAtlas });
+    Object.assign(__exports, { ACTOR_SHEET_REVISION, ACTOR_SHEET_DIRECTION_KEYS, ACTOR_SHEET_SPEC, resolveOctantSpritePose, legacyDiagonalFor, drawSpriteCell, prepareScratch, createActorSheetAtlas });
   });
 
   __define("src/rendering/actor-sprite-metrics.js", (__require, __exports) => {
@@ -26950,7 +26998,7 @@ canvas {
 
   __define("src/rendering/enemy-sprite-slots.js", (__require, __exports) => {
     const { clamp } = __require("src/core/math.js");
-    const { ACTOR_SHEET_DIRECTION_KEYS, createActorSheetAtlas, legacyDiagonalFor, resolveOctantSpritePose } = __require("src/rendering/actor-sheet-atlas.js");
+    const { ACTOR_SHEET_DIRECTION_KEYS, createActorSheetAtlas, drawSpriteCell, legacyDiagonalFor, prepareScratch, resolveOctantSpritePose } = __require("src/rendering/actor-sheet-atlas.js");
     const { ACTOR_SPRITE_FRAME_PIXELS, ACTOR_SPRITE_WORLD_SIZE } = __require("src/rendering/actor-sprite-metrics.js");
     const { ACTOR_ANIMATION_MANIFEST } = __require("src/rendering/actor-animation-manifest.js");
 
@@ -27225,7 +27273,7 @@ canvas {
         const slot = entry.slot;
         const flipX = Boolean(options.flipX) !== entry.flip;
         withSpriteTransform(ctx, slot, flipX, metrics => {
-          ctx.drawImage(slot.image, -metrics.anchorX, -metrics.anchorY, metrics.width, metrics.height);
+          drawSpriteCell(ctx, slot, -metrics.anchorX, -metrics.anchorY, metrics.width, metrics.height);
         });
         return true;
       }
@@ -27235,11 +27283,8 @@ canvas {
         if (!entry || !color || alpha <= 0) return false;
         const slot = entry.slot;
         const { spec, overlayCanvas, overlayCtx } = slot;
-        overlayCanvas.width = spec.frameWidth;
-        overlayCanvas.height = spec.frameHeight;
-        overlayCtx.imageSmoothingEnabled = false;
-        overlayCtx.clearRect(0, 0, spec.frameWidth, spec.frameHeight);
-        overlayCtx.drawImage(slot.image, 0, 0);
+        prepareScratch(overlayCanvas, overlayCtx, spec.frameWidth, spec.frameHeight);
+        drawSpriteCell(overlayCtx, slot, 0, 0, spec.frameWidth, spec.frameHeight);
         overlayCtx.globalCompositeOperation = "source-in";
         overlayCtx.globalAlpha = clamp(alpha, 0, 1);
         overlayCtx.fillStyle = color;
@@ -27263,11 +27308,8 @@ canvas {
         const { spec, sourcePixels, lightCanvas, lightCtx } = slot;
         const flipX = Boolean(options.flipX) !== entry.flip;
         if (!sourcePixels) {
-          lightCanvas.width = spec.frameWidth;
-          lightCanvas.height = spec.frameHeight;
-          lightCtx.imageSmoothingEnabled = false;
-          lightCtx.clearRect(0, 0, spec.frameWidth, spec.frameHeight);
-          lightCtx.drawImage(slot.image, 0, 0);
+          prepareScratch(lightCanvas, lightCtx, spec.frameWidth, spec.frameHeight);
+          drawSpriteCell(lightCtx, slot, 0, 0, spec.frameWidth, spec.frameHeight);
           lightCtx.globalCompositeOperation = "source-in";
           lightCtx.globalAlpha = clamp(energy * 0.18, 0, 0.28);
           const color = sample?.color || { r: 255, g: 255, b: 255 };
@@ -27281,9 +27323,7 @@ canvas {
           return true;
         }
     
-        lightCanvas.width = spec.frameWidth;
-        lightCanvas.height = spec.frameHeight;
-        lightCtx.imageSmoothingEnabled = false;
+        prepareScratch(lightCanvas, lightCtx, spec.frameWidth, spec.frameHeight);
         const output = lightCtx.createImageData(spec.frameWidth, spec.frameHeight);
         const source = sourcePixels.data;
         const out = output.data;
@@ -27320,7 +27360,6 @@ canvas {
           }
         }
     
-        lightCtx.clearRect(0, 0, spec.frameWidth, spec.frameHeight);
         lightCtx.putImageData(output, 0, 0);
         withSpriteTransform(ctx, slot, flipX, metrics => {
           ctx.drawImage(lightCanvas, -metrics.anchorX, -metrics.anchorY, metrics.width, metrics.height);
@@ -31049,7 +31088,7 @@ canvas {
 
   __define("src/rendering/player-sprite-slots.js", (__require, __exports) => {
     const { clamp } = __require("src/core/math.js");
-    const { ACTOR_SHEET_DIRECTION_KEYS, createActorSheetAtlas, legacyDiagonalFor, resolveOctantSpritePose } = __require("src/rendering/actor-sheet-atlas.js");
+    const { ACTOR_SHEET_DIRECTION_KEYS, createActorSheetAtlas, drawSpriteCell, legacyDiagonalFor, prepareScratch, resolveOctantSpritePose } = __require("src/rendering/actor-sheet-atlas.js");
     const { ACTOR_ANIMATION_MANIFEST } = __require("src/rendering/actor-animation-manifest.js");
     const { ACTOR_SPRITE_CENTER_ANCHOR_WORLD, ACTOR_SPRITE_FRAME_PIXELS, ACTOR_SPRITE_WORLD_SIZE } = __require("src/rendering/actor-sprite-metrics.js");
 
@@ -31284,7 +31323,7 @@ canvas {
         ctx.imageSmoothingEnabled = false;
         ctx.translate(snap(screenX), snap(screenY));
         if (flipX !== entry.flip) ctx.scale(-1, 1);
-        ctx.drawImage(slot.image, Math.round(-anchorX), Math.round(-anchorY), drawW, drawH);
+        drawSpriteCell(ctx, slot, Math.round(-anchorX), Math.round(-anchorY), drawW, drawH);
         ctx.restore();
         ctx.imageSmoothingEnabled = false;
         return true;
@@ -31302,13 +31341,10 @@ canvas {
         const anchorX = worldLengthToScreen(spec.anchorWorldX);
         const anchorY = worldLengthToScreen(spec.anchorWorldY);
     
-        lightCanvas.width = spec.frameWidth;
-        lightCanvas.height = spec.frameHeight;
-        lightCtx.imageSmoothingEnabled = false;
+        prepareScratch(lightCanvas, lightCtx, spec.frameWidth, spec.frameHeight);
     
         if (!sourcePixels) {
-          lightCtx.clearRect(0, 0, spec.frameWidth, spec.frameHeight);
-          lightCtx.drawImage(slot.image, 0, 0);
+          drawSpriteCell(lightCtx, slot, 0, 0, spec.frameWidth, spec.frameHeight);
           lightCtx.globalCompositeOperation = "source-in";
           lightCtx.globalAlpha = clamp(energy * 0.18, 0, 0.28);
           const color = sample?.color || { r: 255, g: 255, b: 255 };
@@ -31350,7 +31386,6 @@ canvas {
               out[index + 3] = Math.round(sourceAlpha * clamp((edgeFacingLight ? 0.72 : innerBand ? 0.42 : 0.18) * energy, 0, 0.85));
             }
           }
-          lightCtx.clearRect(0, 0, spec.frameWidth, spec.frameHeight);
           lightCtx.putImageData(output, 0, 0);
         }
     
