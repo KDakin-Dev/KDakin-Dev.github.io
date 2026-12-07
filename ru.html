@@ -13,7 +13,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sofia+Sans+Semi+Condensed:wght@400;500;600&family=Sofia+Sans:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="style.css?v=16">
+<link rel="stylesheet" href="style.css?v=17">
 </head>
 <body>
 <nav class="bar" aria-label="Контакты"><div>
@@ -127,17 +127,25 @@
 </div></section>
 <section class="docs-list"><div class="title"><h2>Таблицы и баланс</h2><span class="rule"></span><span class="count">01</span></div><div class="sheets">
 <article class="sheet" id="doc-goohead">
-<span class="word" aria-hidden="true">GOOHEAD</span>
 <div class="head"><span class="num">01</span><h3>GOOHEAD</h3><p>3D роглайт буллет-хэлл · Боевой дизайн и баланс</p></div>
 <p class="intro-note">Основная механика: оружие на цепи, урон зависит от скорости его вращения.</p>
-<div class="cases"><article class="case">
+<div class="sheet-grid"><div class="cases"><div class="col"><article class="case" style="order:0">
 <div class="case-top"><span class="num">01</span><h4>Ростер врагов</h4></div>
 <p class="lead-in">Восемь типов врагов, у каждого своя роль в бою.</p>
 <div class="scroll"><table class="ba wide-name">
 <thead><tr><th scope="col">Враг</th><th scope="col">Здоровье</th><th scope="col" class="num">DPS, макс.</th></tr></thead>
 <tbody><tr><th scope="row">Базовый<span class="sub">Преследует, урон касанием</span></th><td class="viz"><span class="bars" aria-hidden="true"><i class="now" style="--v:18.2%"></i></span><span class="vals"><b>10</b><span class="was">элита 60</span></span></td><td class="num">13<span class="sub">элита 19</span></td></tr><tr><th scope="row">Прыгун<span class="sub">Сближается прыжками, малая цель</span></th><td class="viz"><span class="bars" aria-hidden="true"><i class="now" style="--v:23.6%"></i></span><span class="vals"><b>13</b><span class="was">элита 78</span></span></td><td class="num">13<span class="sub">элита 19</span></td></tr><tr><th scope="row">Стрелок<span class="sub">Дальний бой, держит дистанцию 8.5 м</span></th><td class="viz"><span class="bars" aria-hidden="true"><i class="now" style="--v:36.4%"></i></span><span class="vals"><b>20</b><span class="was">элита 120</span></span></td><td class="num">3.7<span class="sub">элита 3.7, веер из 7 пуль</span></td></tr><tr><th scope="row">Делитель<span class="sub">При смерти делится на двух базовых</span></th><td class="viz"><span class="bars" aria-hidden="true"><i class="now" style="--v:47.3%"></i></span><span class="vals"><b>26</b><span class="was">элита 156</span></span></td><td class="num">16<span class="sub">элита 22</span></td></tr><tr><th scope="row">Вертушка<span class="sub">Контроль зоны: вокруг вращается лезвие</span></th><td class="viz"><span class="bars" aria-hidden="true"><i class="now" style="--v:54.5%"></i></span><span class="vals"><b>30</b><span class="was">элита 180</span></span></td><td class="num">9.4<span class="sub">элита 26</span></td></tr><tr><th scope="row">Таран<span class="sub">Замах с телеграфом, затем рывок по прямой</span></th><td class="viz"><span class="bars" aria-hidden="true"><i class="now" style="--v:76.4%"></i></span><span class="vals"><b>42</b><span class="was">элита 252</span></span></td><td class="num">24<span class="sub">элита 34</span></td></tr><tr><th scope="row">Камикадзе<span class="sub">На 50% здоровья ускоряется и взрывается (22 урона)</span></th><td class="viz"><span class="bars" aria-hidden="true"><i class="now" style="--v:43.6%"></i></span><span class="vals"><b>24</b><span class="was">элита 144</span></span></td><td class="num">13<span class="sub">элита 19</span></td></tr><tr><th scope="row">Турель<span class="sub">Стационарная, стреляет спиралями пуль</span></th><td class="viz"><span class="bars" aria-hidden="true"><i class="now" style="--v:100.0%"></i></span><span class="vals"><b>55</b><span class="was">элита 330</span></span></td><td class="num">8.3<span class="sub">элита 8.3</span></td></tr></tbody></table></div>
 <p class="tnote">Элита: здоровье ×6, урон ×1.4, броня снимается только 3 сильными ударами. DPS — потолок при попадании каждой атаки; после удара у героя 0.75 с неуязвимости.</p>
-</article><article class="case">
+</article><article class="case" style="order:2">
+<div class="case-top"><span class="num">03</span><h4>Стрелки прячутся в углу</h4></div>
+<dl class="story"><dt>Проблема</dt><dd>Стрелки кайтят игрока (отходят и стреляют) и не дают подобраться. Чтобы раскрутить оружие, игроку нужно оставаться на месте, а преследовать быстро движущегося врага сложно. Зажавшись в углу, стрелки продолжают стрелять: отступать им некуда, а игрок не может разогнать оружие — оно отскакивает от стен. С элитным стрелком ещё сложнее.</dd><dt>Решение</dt><dd>Добавил стрелкам отталкивание от стен: у стены они смещаются вдоль неё и не застревают в углу.</dd></dl>
+<div class="scroll"><table class="ba">
+<thead><tr><th scope="col">Элитный стрелок в углу</th><th scope="col">Было → стало<span class="key"><i class="was"></i>Было<i class="now"></i>Стало</span></th><th scope="col" class="num">Изменение</th></tr></thead>
+<tbody><tr><th scope="row">Время убийства (TTK), с</th><td class="viz"><span class="bars" aria-hidden="true"><i class="was" style="--v:100.0%"></i><i class="now" style="--v:31.4%"></i></span><span class="vals"><span class="was">26+</span><span class="arrow">→</span><b>8</b></span></td><td class="num">−69%</td></tr><tr><th scope="row">Не убит за 30 с</th><td class="viz"><span class="bars" aria-hidden="true"><i class="was" style="--v:100.0%"></i><i class="now" style="--v:0.0%"></i></span><span class="vals"><span class="was">22 из 32</span><span class="arrow">→</span><b>0</b></span></td><td class="num">−100%</td></tr><tr><th scope="row">Попаданий по игроку</th><td class="viz"><span class="bars" aria-hidden="true"><i class="was" style="--v:100.0%"></i><i class="now" style="--v:20.3%"></i></span><span class="vals"><span class="was">12</span><span class="arrow">→</span><b>2.5</b></span></td><td class="num">−80%</td></tr><tr><th scope="row">Время у стены, % погони</th><td class="viz"><span class="bars" aria-hidden="true"><i class="was" style="--v:100.0%"></i><i class="now" style="--v:4.2%"></i></span><span class="vals"><span class="was">96%</span><span class="arrow">→</span><b>4%</b></span></td><td class="num">−96%</td></tr></tbody></table></div>
+<p class="result">Время убийства элитного стрелка в углу сократилось в 3 раза, попадания по игроку — в 5 раз.</p>
+<p class="cost">Побочный эффект: обычного стрелка дольше догонять вдоль стены.</p>
+<p class="method">Замер в игре: по 32 погони до и после, лимит 30 с.</p>
+</article></div><div class="col"><article class="case" style="order:1">
 <div class="case-top"><span class="num">02</span><h4>Множители урона и рост здоровья героя</h4></div>
 <p class="lead-in">Базовый урон удара зависит от скорости вращения оружия. Поверх него действуют множители: овердрайв, покровители, стихийные статусы. Расчёт для стартового оружия, один удар по одной цели.</p>
 <p class="tcap">Урон удара</p>
@@ -150,16 +158,7 @@
 <tbody><tr><th scope="row"><i class="sw" style="background:#3fd6c0"></i>Бирюзовый — универсал</th><td class="viz"><span class="bars" aria-hidden="true"><i class="was" style="--v:40.0%"></i><i class="now" style="--v:82.0%"></i></span><span class="vals"><span class="was">100</span><span class="arrow">→</span><b>205</b></span></td><td class="num">×2.1</td></tr><tr><th scope="row"><i class="sw" style="background:#ff6fb1"></i>Розовый — быстрый, хрупкий</th><td class="viz"><span class="bars" aria-hidden="true"><i class="was" style="--v:32.0%"></i><i class="now" style="--v:74.0%"></i></span><span class="vals"><span class="was">80</span><span class="arrow">→</span><b>185</b></span></td><td class="num">×2.3</td></tr><tr><th scope="row"><i class="sw" style="background:#ff9a3d"></i>Оранжевый — танк</th><td class="viz"><span class="bars" aria-hidden="true"><i class="was" style="--v:58.0%"></i><i class="now" style="--v:100.0%"></i></span><span class="vals"><span class="was">145</span><span class="arrow">→</span><b>250</b></span></td><td class="num">×1.7</td></tr></tbody></table></div>
 <p class="tnote">Максимум: усилитель здоровья ×3 (+60) и мета-прокачка (+45).</p>
 <p class="result">Скорость вращения — главный множитель: на половине скорости урон падает в 2.5 раза. Наибольший прирост дают стихийные статусы и их связки, до ×4.5. Бонусы к здоровью фиксированные, поэтому в процентах хрупкий архетип растёт сильнее танка (×2.3 против ×1.7).</p>
-</article><article class="case">
-<div class="case-top"><span class="num">03</span><h4>Стрелки прячутся в углу</h4></div>
-<dl class="story"><dt>Проблема</dt><dd>Стрелки кайтят игрока (отходят и стреляют) и не дают подобраться. Чтобы раскрутить оружие, игроку нужно оставаться на месте, а преследовать быстро движущегося врага сложно. Зажавшись в углу, стрелки продолжают стрелять: отступать им некуда, а игрок не может разогнать оружие — оно отскакивает от стен. С элитным стрелком ещё сложнее.</dd><dt>Решение</dt><dd>Добавил стрелкам отталкивание от стен: у стены они смещаются вдоль неё и не застревают в углу.</dd></dl>
-<div class="scroll"><table class="ba">
-<thead><tr><th scope="col">Элитный стрелок в углу</th><th scope="col">Было → стало<span class="key"><i class="was"></i>Было<i class="now"></i>Стало</span></th><th scope="col" class="num">Изменение</th></tr></thead>
-<tbody><tr><th scope="row">Время убийства (TTK), с</th><td class="viz"><span class="bars" aria-hidden="true"><i class="was" style="--v:100.0%"></i><i class="now" style="--v:31.4%"></i></span><span class="vals"><span class="was">26+</span><span class="arrow">→</span><b>8</b></span></td><td class="num">−69%</td></tr><tr><th scope="row">Не убит за 30 с</th><td class="viz"><span class="bars" aria-hidden="true"><i class="was" style="--v:100.0%"></i><i class="now" style="--v:0.0%"></i></span><span class="vals"><span class="was">22 из 32</span><span class="arrow">→</span><b>0</b></span></td><td class="num">−100%</td></tr><tr><th scope="row">Попаданий по игроку</th><td class="viz"><span class="bars" aria-hidden="true"><i class="was" style="--v:100.0%"></i><i class="now" style="--v:20.3%"></i></span><span class="vals"><span class="was">12</span><span class="arrow">→</span><b>2.5</b></span></td><td class="num">−80%</td></tr><tr><th scope="row">Время у стены, % погони</th><td class="viz"><span class="bars" aria-hidden="true"><i class="was" style="--v:100.0%"></i><i class="now" style="--v:4.2%"></i></span><span class="vals"><span class="was">96%</span><span class="arrow">→</span><b>4%</b></span></td><td class="num">−96%</td></tr></tbody></table></div>
-<p class="result">Время убийства элитного стрелка в углу сократилось в 3 раза, попадания по игроку — в 5 раз.</p>
-<p class="cost">Побочный эффект: обычного стрелка дольше догонять вдоль стены.</p>
-<p class="method">Замер в игре: по 32 погони до и после, лимит 30 с.</p>
-</article><article class="case">
+</article><article class="case" style="order:3">
 <div class="case-top"><span class="num">04</span><h4>Слишком высокий темп боя</h4></div>
 <dl class="story"><dt>Проблема</dt><dd>Темп боя был слишком высоким. Рывок перезаряжался за 0.55 с, и его спамили. Прыжок Прыгуна был быстрее бега героя — выйти из боя было невозможно.</dd><dt>Решение</dt><dd>Снизил скорость героя и врагов на 25% с сохранением соотношения скоростей. Перезарядка рывка — 2.5 с. Скорость прыжка Прыгуна ограничена скоростью бега героя.</dd></dl>
 <div class="scroll"><table class="ba">
@@ -167,11 +166,12 @@
 <tbody><tr><th scope="row">Время пересечения экрана, с</th><td class="viz"><span class="bars" aria-hidden="true"><i class="was" style="--v:75.6%"></i><i class="now" style="--v:100.0%"></i></span><span class="vals"><span class="was">3.4</span><span class="arrow">→</span><b>4.5</b></span></td><td class="num">+32%</td></tr><tr><th scope="row">Перезарядка рывка, с</th><td class="viz"><span class="bars" aria-hidden="true"><i class="was" style="--v:22.0%"></i><i class="now" style="--v:100.0%"></i></span><span class="vals"><span class="was">0.55</span><span class="arrow">→</span><b>2.5</b></span></td><td class="num">+355%</td></tr><tr><th scope="row">Прыжок Прыгуна, % от скорости героя</th><td class="viz"><span class="bars" aria-hidden="true"><i class="was" style="--v:100.0%"></i><i class="now" style="--v:68.5%"></i></span><span class="vals"><span class="was">146%</span><span class="arrow">→</span><b>100%</b></span></td><td class="num">−32%</td></tr></tbody></table></div>
 <p class="result">Рывок стал тактическим ресурсом, а не спамом; от любого врага можно выйти из боя.</p>
 <p class="method">Замер в игре одним скриптом до и после.</p>
-</article></div>
+</article></div></div>
+<span class="word" aria-hidden="true">GOOHEAD</span></div>
 </article>
 </div></section>
 </main>
 <footer><p>Алматы, Казахстан</p><p><a href="mailto:111092roman@gmail.com">111092roman@gmail.com</a></p></footer>
-<script src="site.js?v=16" defer></script>
+<script src="site.js?v=17" defer></script>
 </body>
 </html>

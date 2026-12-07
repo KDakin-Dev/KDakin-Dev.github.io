@@ -110,14 +110,16 @@ h3{font:500 30px/1.1 var(--head);letter-spacing:-.005em;text-transform:uppercase
 .docs-list{overflow:hidden;border-top:1px solid var(--ink);background-color:#dcdcda;background-image:linear-gradient(rgb(0 0 0/.075) 1px,transparent 1px),linear-gradient(90deg,rgb(0 0 0/.075) 1px,transparent 1px);background-size:22px 22px;background-position:center -1px;padding-top:48px}
 .sheet{position:relative;padding:30px 0 34px}
 .sheet+.sheet{border-top:1px solid var(--ink)}
-.word{position:absolute;left:76%;top:50%;transform:translateY(-36%);font:600 clamp(150px,16vw,290px)/1 var(--head);letter-spacing:-.02em;color:var(--ink);white-space:nowrap;pointer-events:none;user-select:none}
+.sheet-grid{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:clamp(20px,2.6vw,52px);align-items:start}
+.word{position:sticky;top:76px;writing-mode:vertical-rl;transform:rotate(180deg);font:600 clamp(120px,min(9vw,15vh),210px)/.78 var(--head);letter-spacing:-.01em;color:var(--ink);white-space:nowrap;pointer-events:none;user-select:none}
 .head{position:relative;display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 18px;margin-bottom:22px}
 .num{font-size:14px;font-weight:500;font-variant-numeric:tabular-nums}
 .sheet h3{font-size:24px}
 .head p{color:var(--grey)}
 .up{margin-left:auto;font-size:14px;text-underline-offset:4px}
-.intro-note{position:relative;max-width:min(76%,820px);margin:-8px 0 22px;font-size:17px;line-height:1.5}
-.cases{position:relative;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;width:76%;align-items:start}
+.intro-note{position:relative;max-width:820px;margin:-8px 0 22px;font-size:17px;line-height:1.5}
+.cases{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;align-items:start}
+.col{display:flex;flex-direction:column;gap:18px;min-width:0}
 .case{display:flex;flex-direction:column;gap:16px;padding:22px 24px 20px;border:1px solid var(--ink);background:rgb(240 240 238/.94)}
 .case-top{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px}
 .case h4{font:600 27px/1.1 var(--head);letter-spacing:-.005em}
@@ -170,12 +172,14 @@ footer{background:var(--dark);color:#bdbdbb;text-align:center;padding:26px var(-
  .wide h3{font-size:34px}
 }
 @media(max-width:1399px){
- .cases{grid-template-columns:minmax(0,1fr)}
+ .cases{display:flex;flex-direction:column}
+ .col{display:contents}
 }
 @media(max-width:1099px){
  .cases{width:100%}
  .intro-note{max-width:none}
  .word{display:none}
+ .sheet-grid{grid-template-columns:minmax(0,1fr)}
 }
 @media(max-width:900px){
  .grid{grid-template-columns:minmax(0,1fr);max-width:640px}
