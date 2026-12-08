@@ -29,13 +29,26 @@
   }
 
   // ---------- ролики в карточках ----------
+  // Статистика: ролик карточки смотрели дольше 3 секунд — один раз за визит на каждую карточку.
+  const seen = new Set();
+  const watch = (card) => {
+    if (seen.has(card.id)) return;
+    card._watch = setTimeout(() => {
+      if (!card.dataset.want || seen.has(card.id)) return;
+      seen.add(card.id);
+      if (window.goatcounter && goatcounter.count)
+        goatcounter.count({ path: "clip-" + card.id.slice(2), title: card.querySelector("h3").textContent, event: true });
+    }, 3000);
+  };
+
   const start = (card) => {
     const v = card.querySelector("video");
     card.dataset.want = "1";
-    v.play().then(() => { if (card.dataset.want) card.classList.add("on"); else v.pause(); }).catch(() => {});
+    v.play().then(() => { if (card.dataset.want) { card.classList.add("on"); watch(card); } else v.pause(); }).catch(() => {});
   };
   const stop = (card) => {
     const v = card.querySelector("video");
+    clearTimeout(card._watch);
     delete card.dataset.want;
     card.classList.remove("on");
     v.pause();
